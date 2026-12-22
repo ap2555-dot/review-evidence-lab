@@ -1,35 +1,31 @@
-# How many reviews did the model actually see?
+# Review Evidence Lab
 
-While building Lore I found that two accurate numbers could tell very different stories. One run saved **63,931 reviews** across five games. The model received **200 selected examples**.
+I study how the evidence supplied to an AI system affects the claims a reader can check. This independent Python exercise uses three fictional cafés and invented reviews. It runs locally with the standard library, without model calls or external data.
 
-This is a small, independent reproduction of the sample accounting plus a set of quote checks. It uses five anonymous archive sizes and invented review text. No customer documents, original reviews, production code or model access are required.
-
-## Reproduce it
-
-Use Python 3.10 or newer. Everything runs in the standard library.
+[Try the interactive example](https://ap2555-dot.github.io/#sampling) or run it with Python 3.10 or later.
 
 ```sh
 python3 evidence.py
-python3 evidence.py --cap 500
+python3 evidence.py --cap 48
 python3 -m unittest -v
 ```
 
-| Game | Saved | Selected at 40 | Share of examples | Archive covered |
-| --- | ---: | ---: | ---: | ---: |
-| A | 1,395 | 40 | 20% | 2.87% |
-| B | 4,665 | 40 | 20% | 0.86% |
-| C | 37,800 | 40 | 20% | 0.11% |
-| D | 210 | 40 | 20% | 19.05% |
-| E | 19,861 | 40 | 20% | 0.20% |
+## Who gets heard?
 
-A per-game cap keeps a large title from drowning out smaller ones. At 500 per title the smallest game runs out of reviews. The total becomes 2,210 and that game contributes 9.5% of the examples. Only the 40-example setting describes the original run. This calculation models sample size, not which reviews were chosen.
+When the smallest café has contributed every review it can, raising the cap gives the other two cafés more space. The smallest café’s share falls even though the sample includes more of its own reviews.
 
-## What I would let a report say
+| Limit per café | Café A (24) | Café B (96) | Café C (240) | Total | A’s share |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 12 | 12 | 12 | 36 | 33.3% |
+| 48 | 24 | 48 | 48 | 120 | 20.0% |
+| 240 | 24 | 96 | 240 | 360 | 6.7% |
 
-A quote about a slow lobby can support “we saw complaints about joining.” It can't tell us what fraction of all players had trouble. Selection across dates and ratings changes the mix, and even complete store reviews would leave out players who never posted one.
+The calculation counts examples. It tells us nothing about which words a model will attend to or how accurately it will describe them.
 
-The second example checks the store, game, review ID and exact excerpt. A second excerpt from the same source doesn't count as another independent player report. Even different review IDs may come from the same person. A literal match can also be misleading when the sentence around it changes the meaning.
+## Can an accurate quote support the wrong claim?
 
-## Next experiment
+> I love the coffee. I waited twenty minutes to order.
 
-Give two reviewers the full source and a claim, hide the rating, and ask each to mark supported, contradicted or unclear. Compare a negative-only selection against a mixed-rating selection at the same budget, then inspect disagreements. This is a proposed study. The tests here check bookkeeping and source matching only.
+A positive rating can hide a complaint. The example checks that an excerpt appears in a review from the right source and café. It flags a second quote from that same record so it won’t count twice.
+
+An exact match for “I love the coffee” still gives us no reason to claim that service was fast. To evaluate that claim I’d show two reviewers the complete text, hide the rating and compare their judgments. The automated tests cover source matching and sample sizes. The human review is a proposed follow-up.
